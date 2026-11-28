@@ -1,0 +1,891 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[a4paper,hmargin=26mm,top=29mm,bottom=29mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Asymptotic densities of first-order theories},pdfauthor={Tomasz Kania and Marek Zaionc}}
+\numberwithin{equation}{section}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathcal F}
+\newcommand{\B}{\mathcal B}
+\newcommand{\C}{\mathcal C}
+\newcommand{\Th}{\operatorname{Th}}
+\newcommand{\ZF}{\mathsf{ZF}}
+\newcommand{\ZFC}{\mathsf{ZFC}}
+\newcommand{\hole}{\square}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\coef}[1]{[z^{#1}]}
+\newcommand{\eqv}{\mathrel{\equiv}}
+\newcommand{\pre}{\preccurlyeq}
+\title[Asymptotic densities of first-order theories]{Asymptotic densities of first-order theories}
+\author[T.~Kania]{Tomasz Kania}
+\address[T.~Kania]{Mathematical Institute\\Czech Academy of Sciences\\
+\v Zitn\'a 25, 115 67 Praha 1, Czech Republic; and
+Institute of Mathematics and Computer Science\\Jagiellonian University\\
+{\L}ojasiewicza 6, 30-348 Krak\'ow, Poland}
+\email{kania@math.cas.cz, tomasz.marcin.kania@gmail.com}
+\thanks{T.~Kania acknowledges support from RVO: 67985840.}
+\author[M.~Zaionc]{Marek Zaionc}
+\address[M.~Zaionc]{Department of Theoretical Computer Science\\
+Faculty of Mathematics and Computer Science\\Jagiellonian University\\
+{\L}ojasiewicza 6, 30-348 Krak\'ow, Poland}
+\email{marek.zaionc@uj.edu.pl}
+\date{28 November 2026}
+\keywords{Asymptotic density, first-order logic, De Bruijn indices, logical equivalence, computability}
+\begin{document}
+\begin{abstract}
+We consider first-order sentences without equality, with one binary relation, unary De Bruijn indices, unit constructor weights, and a finite functionally complete Boolean basis. The distributions of their logical-equivalence classes, induced by uniform sampling at each size, converge in total variation to a probability measure assigning positive mass to every class. Hence every theory has an asymptotic theorem density, and proper deductive extensions strictly increase it. The proof constructs finite contexts whose limiting weights sum to one; fixing any one of them determines the logical-equivalence class of every filling. For a computably enumerable theory, its density is a lower semicomputable real of the same Turing degree as its theorem set. For the basis consisting of negation, conjunction and disjunction, we also prove that the density ratio for nested consistent theories exceeds $0.76097779$ whenever the weaker theory proves that membership is irreflexive and that every object belongs to some object. This applies both to ZF versus ZFC and to ZFC versus its consistent large cardinal extensions. The appendices supply the counting estimates and the finite computation underlying the numerical bound.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+What proportion of the sentences of size $n$ are provable in a given theory, and does this proportion converge as $n$ grows? The answer depends on how size is measured. In a language with infinitely many variables, assigning unit cost to each variable produces infinitely many expressions of some fixed sizes. Even after correcting this, distinct encodings can induce different distributions. We work throughout with the unary De Bruijn model used by Bendkowski~\cite{Bendkowski2021}: the language has one binary relation, no primitive equality, the two quantifiers, and a fixed finite functionally complete family of Boolean connectives; each constructor has weight one. In particular, the index $j$ has size $j+1$. We sample uniformly from expressions of exactly size $n$.
+
+In response to a question of M.~Zaionc about the relative expressiveness of $\ZF$ and $\ZFC$, Bendkowski~\cite{Bendkowski2021} counted sentences in this model and exhibited a family of positive density provable in $\ZFC$ but not in $\ZF$, assuming consistency. Proposition~11 of the arXiv version gives a positive lower density and an upper density strictly below one for consistent theories. These estimates do not establish convergence. Section~4 of that version asks whether $\ZFC$ proves that its own theorem density exists. We answer this question affirmatively: the existence proof below works in $\ZFC$ and does not assume its consistency.
+
+Let $\F_0(n)$ denote the sentences of size $n$, and let $\B$ be the countable set of all sentences modulo classical logical equivalence. We use the usual semantics with nonempty domains. For sufficiently large $n$, define a probability measure on $\B$ by
+\[
+ \nu_n(\{[\sigma]\})=
+ \frac{\size{\{\varphi\in\F_0(n):\varphi\eqv\sigma\}}}{\size{\F_0(n)}}.
+\]
+For probability measures on a countable set, we use
+\[
+ \|P_1-P_2\|_{\TV}=\sup_{J\subseteq\B}\size{P_1(J)-P_2(J)}.
+\]
+
+\begin{mainthm}\label{main:A}
+There is a probability measure $\nu$ on $\B$ such that
+\[
+ \|\nu_n-\nu\|_{\TV}\longrightarrow0.
+\]
+Moreover, $\nu(\{b\})>0$ for every $b\in\B$. Consequently every set of sentences closed under logical equivalence has an asymptotic density.
+\end{mainthm}
+
+A theory here may be any set of sentences; no effectiveness or consistency is assumed unless explicitly stated. Write $\Th(T)$ for its deductive closure in classical first-order logic without equality. The symbols $\ZF$ and $\ZFC$ below denote the pure membership presentations specified in Section~\ref{sec:prelim}.
+
+\begin{mainthm}\label{main:B}
+For every theory $T$, the limit
+\[
+ \mu(T)=\lim_{n\to\infty}
+ \frac{\size{\Th(T)\cap\F_0(n)}}{\size{\F_0(n)}}
+\]
+exists. It satisfies $0<\mu(T)\leqslant1$, with equality $\mu(T)=1$ precisely when $T$ is inconsistent. If $\Th(T)\subsetneq\Th(U)$, then $\mu(T)<\mu(U)$. In particular, assuming that $\ZFC$ is consistent,
+\[
+ 0<\mu(\ZF)<\mu(\ZFC)<1.
+\]
+\end{mainthm}
+
+Existence does not imply effective numerical evaluation. In fact, the density retains all the computational information in a computably enumerable theorem set.
+
+\begin{mainthm}\label{main:C}
+If $T$ is a computably enumerable theory, then $\mu(T)$ is lower semicomputable and
+\[
+ \mu(T)\equiv_{\mathrm T}\Th(T).
+\]
+Here an oracle for a real supplies rational approximations with prescribed error. In particular, $\mu(T)$ is computable if and only if $\Th(T)$ is decidable.
+\end{mainthm}
+
+The existence result also makes it possible to ask for the limiting probability that a uniformly sampled theorem of a stronger theory is already provable in a weaker one. This probability is a ratio of densities. The next result gives an explicit bound when the Boolean basis is fixed to $\{\neg,\wedge,\vee\}$.
+
+Write $\Gamma$ for the following two sentences of the membership language:
+\begin{equation}\label{eq:weakbase}
+ \forall x\,\neg(x\in x),\qquad \forall y\,\exists x\,(y\in x).
+\end{equation}
+
+\begin{mainthm}\label{main:D}
+Fix the basis $\mathcal G=\{\neg,\wedge,\vee\}$ and let
+$\Th(T)\subseteq\Th(U)$, with $U$ consistent. The limiting conditional probability
+\[
+ R(T,U):=\lim_{n\to\infty}
+ \frac{|\Th(T)\cap\F_0(n)|}{|\Th(U)\cap\F_0(n)|}
+ =\frac{\mu(T)}{\mu(U)}
+\]
+exists. If $T$ proves both sentences of $\Gamma$, then $R(T,U)>0.76097779$.
+For any $\sigma\in\Th(U)\setminus\Th(T)$ of size $s$, one has
+\[
+ R(T,U)\leqslant1-\rho^{s+1},\qquad
+ \rho=(2+\sqrt{1+2\sqrt2})^{-1}.
+\]
+\end{mainthm}
+
+The upper bound needs only a separating sentence. The lower bound uses a syntactic classifier whose soundness follows from \eqref{eq:weakbase}. For example, a two-element directed cycle satisfies $\Gamma$, so these axioms require very little set theory. Since $\ZF$ proves both sentences, the result applies to $\ZF$ versus $\ZFC$ (Corollary~\ref{cor:choice}) and to the large cardinal extensions in Section~\ref{sec:largecardinals}.
+
+There are propositional precedents for both questions. For and/or trees on a fixed finite set of variables, Lefmann and Savick\'y~\cite{LS1997} and Chauvin, Flajolet, Gardy and Gittenberger~\cite{CFGG2004} studied the limiting distribution on Boolean functions. Broutin and Mailler~\cite{BroutinMailler2018} obtained such limits from local limits of trees; Koechlin, Nicaud and Rotondo~\cite{KNR2019,KNR2021} studied absorbing patterns in random expressions. Here variable binding creates infinitely many openness levels. We construct a family of finite contexts of total limiting weight one, which gives uniform convergence over all sets of logical-equivalence classes.
+
+Proportions of theorems of one logic among those of another have also been studied. Fournier, Gardy, Genitrini and Zaionc~\cite{FGGZ2007} treated implication alone. In a full propositional language, Genitrini and Kozik~\cite{GK2012} obtained $5/8$ for the proportion of intuitionistic tautologies among classical ones when formulae are counted up to renaming of variables. Theorem~\ref{main:D} concerns first-order theories in one fixed syntax; its numerical inequality is a bound on their ratio.
+
+The proof is specific to the stated syntax and size convention. It makes no claim about prenex normal forms, shortest representatives, binary-coded indices, or uniform sampling of equivalence classes themselves.
+
+\section{Preliminaries}\label{sec:prelim}
+
+We use classical first-order logic without equality, with nonempty domains and one binary relation symbol $\in$. Logical equivalence is taken over arbitrary binary relations: two formulae are equivalent if they have the same truth value in every such structure under every assignment to their free variables. No set-theoretic axioms are imposed on these structures. For a theory $T$, the notation $T\vdash\varphi$ means derivability in this logic; for an open formula, we interpret this through its universal closure.
+
+A set is computably enumerable if an algorithm lists its members, with repetitions permitted. A real number is computable if an algorithm supplies a rational approximation with error at most $2^{-k}$ on input $k$; it is lower semicomputable if it is the limit of an increasing computable sequence of rational numbers. We write $X\leqslant_{\mathrm T}Y$ when an oracle for $Y$ computes $X$, using the approximation convention just stated for real oracles, and $X\equiv_{\mathrm T}Y$ when both reductions hold.
+
+Fix a finite family $\mathcal G$ of Boolean connectives. Its elements are distinguished constructor symbols, and $r(g)$ denotes the arity of $g\in\mathcal G$. We allow arity zero. Assume that $\mathcal G$ is functionally complete. Put
+\[
+ P(y)=\sum_{g\in\mathcal G}y^{r(g)}.
+\]
+The De Bruijn indices are $0,S0,SS0,\ldots$. Formulae are built from atoms $(i\in j)$, connectives in $\mathcal G$, and quantifiers $\forall,\exists$. Every occurrence of $0,S,\in,\forall,\exists$ or a connective contributes one to the size. The index $j$ refers to the $(j+1)$st enclosing quantifier, if that quantifier exists, and otherwise is free.
+
+For $\ZF$ and $\ZFC$, define the abbreviation
+\[
+ \operatorname{Eq}(x,y):=\forall u\,(u\in x\leftrightarrow u\in y).
+\]
+Translate the ordinary axioms of $\ZF$ by replacing equality with $\operatorname{Eq}$, renaming bound variables as needed, and add the substitution axiom
+\[
+ \forall x\,\forall y\,\forall z\,
+ \bigl(\operatorname{Eq}(x,y)\longrightarrow
+       (x\in z\leftrightarrow y\in z)\bigr).
+\]
+Our presentation of $\ZFC$ adds the translated axiom of choice. All abbreviations, including Boolean connectives outside $\mathcal G$, are expanded before conversion to De Bruijn notation and measurement of size; $\operatorname{Eq}$ is not an additional atomic constructor. All density assertions about $\ZF$ and $\ZFC$ refer to these presentations.
+
+The defined relation $\operatorname{Eq}$ is automatically an equivalence relation and respects the second argument of membership; the substitution axiom makes it respect the first argument as well. Quotienting a model by this relation therefore gives a well-defined membership structure. Induction on formulae shows that an ordinary formula holds in the quotient exactly when its translation holds in the original structure. Conversely, in an ordinary model of $\ZF$, extensionality makes $\operatorname{Eq}$ coincide with equality. By completeness, these translations preserve and reflect provability of sentences, and hence preserve consistency and the independence of the axiom of choice.
+
+Throughout, $\operatorname{Con}(T)$ denotes the arithmetical assertion that there is no proof of a fixed contradiction from the stated equality-free axioms of $T$. In Section~\ref{sec:largecardinals} we obtain consistency by exhibiting a model of these very axioms.
+
+For $m\geqslant0$, let $\F_m$ be the formulae which become closed after prefixing $m$ quantifiers. Equivalently, an index at quantifier depth $d$ is less than $m+d$. Thus $\F_m\subseteq\F_{m+1}$, and $\F_0$ consists of sentences. Write
+\[
+ f_m(n)=\size{\F_m(n)},\qquad F_m(z)=\sum_{n\geqslant0}f_m(n)z^n.
+\]
+Let $F(z)$ count all formulae, with no restriction on free indices, and set
+\[
+ A(z)=\frac{z^3}{(1-z)^2},\qquad
+ A_m(z)=z\bigl(z+\cdots+z^m\bigr)^2=A(z)(1-z^m)^2,
+\]
+where $A_0=0$. Unique parsing gives
+\begin{align}
+ F(z)&=A(z)+2zF(z)+zP(F(z)),\label{eq:all}\\
+ F_m(z)&=A_m(z)+2zF_{m+1}(z)+zP(F_m(z)).\label{eq:open}
+\end{align}
+
+Bendkowski~\cite[Proposition~8 of the arXiv version]{Bendkowski2021} derives the coefficient asymptotic for $m$-open formulae from the results of \cite{BBD2019}. In the notation of its Proposition~8, the exponential growth factor must be read as $1/\rho$ here: that display uses a positive power, whereas the preceding singular expansion uses the radius. Sections~2.1--2.2 of that version specify the same equality-free syntax and unit constructor weights. Appendix~\ref{app:count} gives a direct proof for the present scalar system, together with the balance identity and estimates needed later. In particular, no analytic continuation of the infinite-system solutions $F_m$ is assumed.
+
+\begin{proposition}\label{prop:count}
+There are $0<\rho<1$ and constants $c,c_m>0$ such that
+\[
+ \coef{n}F(z)\sim c\rho^{-n}n^{-3/2},\qquad
+ f_m(n)\sim c_m\rho^{-n}n^{-3/2}\quad(m\geqslant0).
+\]
+The numbers $a=F(\rho)$ and $a_m=F_m(\rho)$ are finite, and
+\begin{align}
+ 1&=2\rho+\rho P'(a),\label{eq:critical}\\
+ 1&=2\rho\frac{c_{m+1}}{c_m}+\rho P'(a_m)
+ \quad(m\geqslant0).\label{eq:balance}
+\end{align}
+The real numbers $\rho,a,a_m$ and the ratios $c_m/c_0$ are uniformly computable in $m$ for the fixed basis.
+\end{proposition}
+
+We consistently use $\rho$ for the radius of convergence, so the exponential coefficient factor is $\rho^{-n}$. All sufficiently large sizes occur: a sufficiently long string of quantifiers in front of $(0\in0)$ is a sentence of any prescribed size at least four.
+
+\section{Absorbing contexts}
+
+A context is a syntactic expression with exactly one occurrence of a hole $\hole$ in a formula position. Its size counts every constructor except the hole. An elementary context at level $m$ has one of the forms
+\[
+ Q\hole\quad(Q\in\{\forall,\exists\}),
+ \qquad
+ g(\psi_1,\ldots,\psi_{i-1},\hole,\psi_{i+1},\ldots,\psi_{r(g)}),
+\]
+where $r(g)\geqslant1$ and every fixed $\psi_j$ belongs to $\F_m$. Its input hole has level $m+1$ in the quantifier case and level $m$ otherwise. Substitution therefore sends formulae at the input level to formulae in $\F_m$.
+
+Given an elementary context $D$ at level $m$, with input level $m'$, define its weight by
+\begin{equation}\label{eq:elementary}
+ q_m(D)=\rho^{\size D}\frac{c_{m'}}{c_m}.
+\end{equation}
+Each quantifier has weight $\rho c_{m+1}/c_m$. For a connective, a chosen hole position, and specified other arguments, the weight is
+\[
+ \rho^{1+\sum_{j\ne i}\size{\psi_j}}.
+\]
+Summing over all elementary contexts gives
+\begin{equation}\label{eq:sumchildren}
+ \sum_Dq_m(D)=2\rho\frac{c_{m+1}}{c_m}
+ +\rho\sum_{g\in\mathcal G}r(g)a_m^{r(g)-1}=1,
+\end{equation}
+where nullary connectives contribute zero to the sum.
+
+\begin{lemma}\label{lem:absorber}
+There is an elementary connective context $E$, all of whose fixed arguments are closed sentences, such that $E[\varphi]$ has one fixed truth value $\epsilon\in\{0,1\}$ under every interpretation and assignment, for every formula $\varphi$.
+\end{lemma}
+\begin{proof}
+If every connective in $\mathcal G$ were affine over $\mathbb F_2$, every Boolean function generated by the basis would be affine. Choose a non-affine connective $g$. Some edge of its Boolean cube has equal values at its endpoints: otherwise changing any one coordinate would always flip its value, forcing $g$ to be parity or its complement. Fix all coordinates except the direction of this edge to the corresponding Boolean values.
+
+There are fixed closed sentences $\tau_0,\tau_1$ which are respectively false and true in every structure. Indeed, start with any closed sentence and apply basis expressions for a contradiction and a tautology. Substitute the corresponding $\tau_0$ or $\tau_1$ into the fixed coordinates of $g$, leaving the edge direction as the hole. The resulting context is as required.
+\end{proof}
+
+For example, in the basis $\{\neg,\wedge,\vee\}$ we may take $E[\varphi]=\varphi\wedge\tau_0$, with $\tau_0=\exists x\,((x\in x)\wedge\neg(x\in x))$. Every filling is false, irrespective of the interpretation of $\in$. For a general basis, fix an $E$ given by Lemma~\ref{lem:absorber}. Since its arguments are closed, it is an available elementary context at every level and preserves that level. Its weight is always
+\begin{equation}\label{eq:delta}
+ \gamma=\rho^{\size E}>0.
+\end{equation}
+The hole occurs exactly once; this point would not follow merely by expanding a disjunction as a Boolean formula over an arbitrary complete basis.
+
+Starting from the empty context at level zero, extend a context by placing an elementary context into its hole. Terminate a path on the first extension equal to $E$. Call the resulting contexts terminal, and denote their countable family by $\C$. Parsing along the unique path from the root to the hole uniquely determines the elementary extensions.
+
+If $C$ has final hole level $m(C)$, assign it weight
+\begin{equation}\label{eq:weight}
+ w(C)=\rho^{\size C}\frac{c_{m(C)}}{c_0}.
+\end{equation}
+This is the product of the elementary weights along its path. By \eqref{eq:sumchildren}, the children of any nonterminal context have weights summing to its weight. Its terminal child has exactly the fraction $\gamma$ of that weight. Hence the total weight of nonterminal contexts at depth $k$ is $(1-\gamma)^k$, and
+\begin{equation}\label{eq:massone}
+ \sum_{C\in\C}w(C)=\sum_{k\geqslant1}\gamma(1-\gamma)^{k-1}=1.
+\end{equation}
+This is a statement about sums of nonnegative weights on a countably branching tree; no limiting random syntax tree is required.
+
+\begin{lemma}\label{lem:cylinders}
+For $C\in\C$, put
+\[
+ L(C)=\{C[\varphi]:\varphi\in\F_{m(C)}\}.
+\]
+Then:
+\begin{enumerate}
+\item $L(C)$ has asymptotic density $w(C)$ among sentences;
+\item two distinct members of $\C$ have at most one sentence in common in their associated sets $L(C)$;
+\item all sentences in $L(C)$ are logically equivalent to one effectively obtainable sentence $\sigma_C$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The first assertion is the fixed-context estimate of Bendkowski~\cite[Lemma~10 of the arXiv version]{Bendkowski2021}. Substitution is injective and increases size by exactly $\size C$. Thus
+\[
+ \frac{\size{L(C)\cap\F_0(n)}}{f_0(n)}
+ =\frac{f_{m(C)}(n-\size C)}{f_0(n)}\longrightarrow w(C).
+\]
+
+For the second assertion, compare the hole paths of two contexts. If their paths coincide, different fixed data make intersection impossible. If one path properly extends the other, any common filling would force its earlier elementary extensions to agree, including the extension $E$ at which the shorter path terminates. This contradicts the first-termination rule for the longer path. Finally, suppose the paths diverge. A mismatch of node labels or fixed side subtrees along their common prefix precludes a common sentence. At the branching node the holes lie in different children. Each of those two children is fully specified by the other context, so reading the subtree at the designated hole forces the filling on both sides. This gives at most one common sentence. In particular, for any fixed finite family the size-$n$ sets are pairwise disjoint for all sufficiently large $n$, and their union has density equal to the sum of their weights.
+
+Write $C=H[E[\hole]]$. By construction, $E[\varphi]$ is equivalent under every assignment to $\tau_\epsilon$. The surrounding connectives and quantifiers preserve equivalence, so
+\[
+ C[\varphi]\eqv H[\tau_\epsilon].
+\]
+Set $\sigma_C=H[\tau_\epsilon]$. It is closed. The constants inserted into $E$ are themselves closed, so this replacement neither captures a free variable nor removes a binder needed by an external branch.
+\end{proof}
+
+At fixed size the sets $L(C)$ need not be disjoint: first occurrences of $E$ on incomparable branches can put one sentence in several sets. We use disjointness only for a fixed finite family and sufficiently large $n$. The mass identity~\eqref{eq:massone} concerns the limiting weights, not a partition at size $n$.
+
+\section{The limiting measure}
+
+Define a probability measure on $\B$ by
+\begin{equation}\label{eq:measure}
+ \nu=\sum_{C\in\C}w(C)\,\delta_{[\sigma_C]}.
+\end{equation}
+Here repetitions of the same logical-equivalence class simply add their masses, and \eqref{eq:massone} gives total mass one.
+
+\begin{proof}[Proof of Theorem~\ref{main:A}: convergence]
+Given $\varepsilon>0$, choose a finite $\C_0\subset\C$ with
+\[
+ W:=\sum_{C\in\C_0}w(C)>1-\varepsilon.
+\]
+For all sufficiently large $n$, the sets $L(C)\cap\F_0(n)$, $C\in\C_0$, are pairwise disjoint. Put
+\[
+ p_n(C)=\frac{\size{L(C)\cap\F_0(n)}}{f_0(n)},\qquad
+ \eta_n=\sum_{C\in\C_0}p_n(C)\delta_{[\sigma_C]},\qquad
+ \eta=\sum_{C\in\C_0}w(C)\delta_{[\sigma_C]}.
+\]
+Then $\eta_n\leqslant\nu_n$ and $\eta\leqslant\nu$ as measures. For every $J\subseteq\B$,
+\[
+ \size{\nu_n(J)-\nu(J)}
+ \leqslant\sum_{C\in\C_0}\size{p_n(C)-w(C)}
+ +1-\sum_{C\in\C_0}p_n(C)+1-W.
+\]
+The first term tends to zero, and the remaining terms tend to $2(1-W)<2\varepsilon$. The estimate is uniform in $J$. Letting $\varepsilon$ tend to zero proves total-variation convergence.
+\end{proof}
+
+\begin{lemma}\label{lem:fullsupport}
+For every sentence $\sigma$, one can effectively construct a terminal context $C_\sigma$ such that $\sigma_{C_\sigma}\eqv\sigma$. Consequently $\nu(\{[\sigma]\})\geqslant w(C_\sigma)>0$.
+\end{lemma}
+\begin{proof}
+Let $\epsilon$ be the constant value of $E$. Choose a basis expression $h(p,q)$ for $p\wedge q$ if $\epsilon=1$, and for $p\vee q$ if $\epsilon=0$. The expression has at least one occurrence of $q$, since the represented Boolean function depends on $q$. Replace every occurrence of $p$ by $\sigma$, and every occurrence of $q$ by $\tau_\epsilon$, except for one chosen occurrence, which is replaced by $E[\hole]$. The resulting context $D$ has exactly one hole and satisfies
+\[
+ D[\varphi]\eqv\sigma
+\]
+for every closed $\varphi$.
+
+Follow its hole path and truncate at the first elementary extension equal to $E$. This produces a terminal context $C_\sigma$, because the designated inserted copy of $E$ ensures that such an extension occurs. All fillings of $C_\sigma$ are equivalent. A closed filling completing its discarded suffix is also a filling of $D$, and is therefore equivalent to $\sigma$. The construction is syntactic and effective; it does not require deciding logical equivalence.
+\end{proof}
+
+The lemma finishes Theorem~\ref{main:A}. It also shows why arbitrary changes of the Boolean basis do not introduce a hidden duplication of the growing formula: only one occurrence of a fixed constant is replaced by $E[\hole]$.
+
+\begin{proof}[Proof of Theorem~\ref{main:B}]
+The set $\Th(T)$ is closed under logical equivalence. Hence its density exists and equals the $\nu$-measure of its classes. Every theory proves the valid sentences, whose class has positive mass. A consistent theory proves no contradiction, whose class also has positive mass, so its density is less than one. An inconsistent theory proves every sentence and has density one.
+
+If $\Th(T)\subsetneq\Th(U)$, choose $\sigma\in\Th(U)\setminus\Th(T)$. The whole class of $\sigma$ lies in the difference and has positive mass. Thus
+\[
+ \mu(U)-\mu(T)\geqslant\nu(\{[\sigma]\})>0.
+\]
+If $\ZFC$ is consistent, so is $\ZF$, and the independence theorem for choice~\cite{Cohen1963} gives $\ZF\nvdash\mathrm{AC}$. Thus $\mathrm{AC}$ witnesses the strict inclusion for these two theories.
+\end{proof}
+
+\begin{remark}\label{rem:allformulae}
+The result also holds when the denominator counts all formulae, including open ones, and provability of an open formula is interpreted by universal closure. Use one additional level $\infty$, with $F_\infty=F$ and $c_\infty=c$; each quantifier preserves this level, and fixed side arguments range over all formulae. Equation~\eqref{eq:critical} is its weight identity. The same terminal-context construction, now started at level $\infty$, gives total mass one. Replacing an absorbing subformula by a closed constant preserves equivalence under every assignment. For full support, apply the construction of Lemma~\ref{lem:fullsupport} with $p\mapsto\psi$ for the given open formula $\psi$; the fixed Boolean expression introduces no binders, so its free variables remain free. Thus the choice between all formulae and sentences changes the limiting measure but not the existence conclusion. The preceding proofs likewise apply at each fixed finite openness level.
+\end{remark}
+
+\section{Effective content}
+
+We first record the effective information used in the proof. There is a computable enumeration of $\C$ without repetitions: enumerate finite well-formed contexts, check their levels, and retain those whose hole path first meets the specified elementary pattern $E$ at its final step. The representative $\sigma_C$ is computable from $C$. Proposition~\ref{prop:count} makes each $w(C)>0$ computable, uniformly in $C$.
+
+Moreover, a finite set of terminal contexts with total weight exceeding $1-\varepsilon$ can be found effectively for every positive rational $\varepsilon$. Enumerate contexts and approximate their weights from below until this inequality is verified. Equation~\eqref{eq:massone} guarantees termination. The existence of such a procedure does not supply an effective rate of convergence for the original size-$n$ distributions.
+
+\begin{proof}[Proof of Theorem~\ref{main:C}]
+For every theory $T$ we have
+\begin{equation}\label{eq:theorysum}
+ \mu(T)=\sum_{C\in\C}w(C)\,\boldsymbol{1}_{\{T\vdash\sigma_C\}}.
+\end{equation}
+If $T$ is computably enumerable, its theorem set is computably enumerable. Dovetail proof searches for the representatives and sum lower rational approximations to the weights of the contexts whose representatives have been proved. Counting each context only once produces an increasing computable rational sequence converging to \eqref{eq:theorysum}. Thus $\mu(T)$ is lower semicomputable.
+
+An oracle for $\Th(T)$ computes $\mu(T)$, whether or not $T$ is computably enumerable. Given a prescribed error, first find finitely many terminal contexts carrying all but a suitably small amount of weight. Query the oracle for their representatives and approximate the resulting finite sum. The omitted nonnegative mass bounds the remaining error.
+
+For the reverse reduction, fix a sentence $\sigma$. Lemma~\ref{lem:fullsupport} supplies an explicitly identified context $C_\sigma$ with representative equivalent to $\sigma$. Choose a positive rational $r<w(C_\sigma)$. Dovetail proof searches for the representatives, omitting the summand for $C_\sigma$ itself from \eqref{eq:theorysum}, to obtain increasing rational lower bounds $L_s$ with
+\[
+ L_s\longrightarrow
+ \begin{cases}
+ \mu(T)-w(C_\sigma),&T\vdash\sigma,\\
+ \mu(T),&T\nvdash\sigma.
+ \end{cases}
+\]
+The exclusion concerns one context, not all representatives equivalent to $\sigma$; no equivalence test is needed.
+
+Using the real oracle, obtain rational upper bounds $U_s\geqslant\mu(T)$ converging to $\mu(T)$. Dovetail the preceding calculation with a search for a proof of $\sigma$. Answer yes if that proof is found, and answer no if
+\[
+ L_s>U_s-r.
+\]
+If $T\vdash\sigma$, the latter inequality is impossible, since
+\[
+ L_s\leqslant\mu(T)-w(C_\sigma)<\mu(T)-r\leqslant U_s-r.
+\]
+If $T\nvdash\sigma$, the inequality eventually holds. The procedure always terminates and decides theoremhood.
+\end{proof}
+
+\begin{remark}
+To state precisely what $\ZFC$ proves, let $d_n$ ($n\geqslant4$) be the proportion of sentences of size $n$ having a proof in its equality-free presentation. Formulae, proofs and contexts are coded by natural numbers; Separation applied to the proof predicate gives the theorem set. Logical equivalence can likewise be expressed by provability of a biconditional in pure logic. The counting estimates use ordinary real and complex analysis, and the limiting measure is a countable sum of nonnegative weights. Thus the proof of Theorem~\ref{main:B} takes place in $\ZFC$ and yields the internal assertion
+\[
+ \forall k\in\N\ \exists N\geqslant4\ \forall m,n\geqslant N
+ \quad |d_m-d_n|<2^{-k}.
+\]
+Completeness of the reals gives the asserted limit. Its existence holds even for an inconsistent theory; it is the strict inequality $\mu(\ZFC)<1$ that is equivalent to consistency. Hence an existence proof inside $\ZFC$ does not conflict with G\"odel's second incompleteness theorem.
+\end{remark}
+
+\section{Relative theorem densities}\label{sec:relative}
+
+Throughout this section and Appendix~\ref{app:numerical}, the primitive Boolean basis is $\{\neg,\wedge,\vee\}$. The radius is
+\[
+ \rho=\frac{1}{2+\sqrt{1+2\sqrt2}}
+      =0.252739909958495451\ldots.
+\]
+For $\Th(T)\subseteq\Th(U)$, the finite-size ratio in Theorem~\ref{main:D} is the probability that a uniformly sampled size-$n$ theorem of $U$ is provable in $T$. Theorem~\ref{main:B} and $\mu(U)>0$ show that the ratio converges to $\mu(T)/\mu(U)$. The sampling is over sentences, rather than proofs or logical-equivalence classes.
+
+\begin{lemma}\label{lem:ratio}
+Let $T,U$ be theories with $\Th(T)\subseteq\Th(U)$ and $U$ consistent. Suppose that disjoint sets of sentences $\mathcal A^+,\mathcal A^-$ have densities $\alpha,\beta$, and that $T$ proves every member of $\mathcal A^+$ and refutes every member of $\mathcal A^-$. Assume that for every sentence $\varphi\notin\mathcal A^+\cup\mathcal A^-$, every sentence
+\[
+ Q_1\cdots Q_k\neg\varphi,\qquad
+ Q_i\in\{\forall,\exists\},\quad k\geqslant0,
+\]
+also lies outside $\mathcal A^+\cup\mathcal A^-$. Then
+\begin{equation}\label{eq:ratio}
+ \frac{\mu(T)}{\mu(U)}
+ \geqslant\frac{(1+\theta)\alpha}{1-\beta+\theta\alpha},
+ \qquad \theta=\frac{\rho}{1-2\rho}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $u=\mu(U)$. The $U$-theorems outside $\mathcal A^+$ have density $u-\alpha$; consistency excludes their membership in $\mathcal A^-$. For every fixed quantifier word of length $k$, the displayed map is injective, adds $k+1$ constructors, and has image density $\rho^{k+1}(u-\alpha)$. Its image consists of $U$-refutable sentences outside $\mathcal A^-$: the quantifiers are vacuous on the closed sentence $\neg\varphi$.
+
+These images are pairwise disjoint, because their initial quantifier words are distinguished by the position and labels preceding the first negation. They are disjoint from all $U$-theorems and from $\mathcal A^-$. Summing first over finitely many words and then taking the supremum gives
+\[
+ u+\beta+\sum_{k\geqslant0}2^k\rho^{k+1}(u-\alpha)\leqslant1.
+\]
+Hence $u\leqslant(1-\beta+\theta\alpha)/(1+\theta)$. Since $\mu(T)\geqslant\alpha$, the result follows.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main:D}]
+By Theorem~\ref{main:B}, the two theorem proportions converge and the limiting denominator is positive. This proves the conditional limit. If $T$ proves $\Gamma$, the classifier of Appendix~\ref{app:numerical} gives two sets satisfying Lemma~\ref{lem:ratio}. At any finite Boolean budget $H$, prefixing a sentence with $H+1$ negations forces an unknown label and increases its size by $H+1$. Thus $\alpha+\beta\leqslant1-\rho^{H+1}<1$. On this domain the right side of \eqref{eq:ratio} is nondecreasing in $\alpha,\beta,\theta$. At $N=H=150$, Appendix~\ref{app:numerical} bounds it below by $0.76097779424304$, which proves the asserted inequality.
+
+For the upper bound, fix $\sigma\in\Th(U)\setminus\Th(T)$ of size $s$. The map
+\[
+ \varphi\longmapsto\sigma\wedge\varphi
+\]
+sends every $U$-theorem injectively into $\Th(U)\setminus\Th(T)$ and adds $s+1$ constructors. Therefore
+\[
+ \mu(U)-\mu(T)\geqslant\rho^{s+1}\mu(U),
+\]
+which gives the stated upper bound.
+
+\end{proof}
+
+\begin{corollary}\label{cor:choice}
+If $\ZFC$ is consistent, then
+\[
+ 0.76097779<\frac{\mu(\ZF)}{\mu(\ZFC)}\leqslant1-\rho^{96}<1.
+\]
+\end{corollary}
+\begin{proof}
+Foundation gives irreflexivity, and $y\in\{y\}$ gives the second sentence of $\Gamma$. For the upper bound, the following sentence is equivalent over $\ZF$ to the axiom of choice and has size $95$. All symbols in its display are abbreviations expanded before size is measured, and bound variables are fresh. Put
+\begin{align*}
+ J(p,q)&=\forall u\,(\neg(p\in u)\vee q\in u),\\
+ \operatorname{Sel}(a,Y)&=\exists x\bigl(x\in a\wedge
+  (x\in Y\wedge
+   \forall y(\neg(y\in a\wedge y\in Y)\vee J(y,x)))\bigr),\\
+ W(A)&=\exists a\exists b\Bigl(
+  (a\in A\wedge(b\in A\wedge\exists z(z\in a\wedge z\in b)))
+  \wedge\exists u(a\in u\wedge\neg(b\in u))\Bigr),\\
+ \sigma&=\forall A\Bigl(W(A)\vee
+  \exists Y\forall a\bigl(
+   \neg(a\in A\wedge\exists z(z\in a))\vee \operatorname{Sel}(a,Y)\bigr)\Bigr).
+\end{align*}
+ZF proves $J(p,q)$ equivalent to equality, by applying its defining condition to the singleton of $p$. Similarly, the separator
+$\exists u(a\in u\wedge\neg(b\in u))$ expresses inequality over ZF. Thus $W(A)$ asserts that $A$ has two distinct overlapping members. The sentence $\sigma$ says that every pairwise disjoint family has a set selecting exactly one element from each nonempty member. Choice gives such a selector after the empty member is removed. Conversely, for any family $\mathcal A$ of nonempty sets, apply the selector assertion to the pairwise disjoint sets $\{a\}\times a$, $a\in\mathcal A$. Intersecting the selector with the union of these tagged sets gives the graph of a choice function on $\mathcal A$. This is the disjoint-family formulation in \cite[Definitions 2.1 and 3.1]{Maes2007}.
+
+In the scopes displayed, $W(A)$ and $\operatorname{Sel}(a,Y)$ each have size $39$; the $\exists Y$ disjunct has size $54$. The outer quantifier and disjunction contribute two further constructors. Hence $|\sigma|=95$. Consistency of ZFC and independence of choice give $\ZF\nvdash\sigma$, so the preceding injection applies.
+\end{proof}
+
+The upper gap $\rho^{96}=4.53614927\ldots\times10^{-58}$ is very small. It gives an explicit separation from one but no useful approximation to the actual ratio. The lower bound is uniform over the theories in Theorem~\ref{main:D}; the actual ratio remains undetermined.
+
+\begin{remark}
+Theorem~\ref{main:C} does not imply that a ratio of theorem densities is noncomputable: noncomputable lower semicomputable reals can be rational multiples of one another. For computably enumerable $T,U$, positive rational lower approximants to their densities yield a computable sequence converging to $\mu(T)/\mu(U)$. Thus the ratio is limit-computable, but no effective convergence rate follows from this observation.
+\end{remark}
+
+\section{Large cardinal extensions}\label{sec:largecardinals}
+
+The same comparison applies when ZFC is strengthened by large cardinal axioms. We continue to use the primitive basis $\{\neg,\wedge,\vee\}$. Every additional axiom is expressed as a first-order set-theoretic sentence and translated into the equality-free syntax of Section~\ref{sec:prelim}. All consistency statements below use the proof predicate fixed in Section~\ref{sec:prelim}.
+
+\begin{corollary}\label{cor:largecardinal}
+Let $\chi$ be a sentence such that
+\[
+ \ZFC\vdash
+ \chi\longrightarrow\operatorname{Con}(\ZFC),
+\]
+and suppose that $T_\chi=\ZFC+\chi$ is consistent. If the translated sentence $\chi$ has size $s_\chi$, then
+\[
+ 0.76097779<
+ \frac{\mu(\ZFC)}{\mu(T_\chi)}
+ \leqslant1-\rho^{s_\chi+1}<1.
+\]
+\end{corollary}
+\begin{proof}
+Consistency of $T_\chi$ implies consistency of ZFC. If ZFC proved $\chi$, it would prove its own consistency, contradicting G\"odel's second incompleteness theorem. Thus
+$\chi\in\Th(T_\chi)\setminus\Th(\ZFC)$, and Theorem~\ref{main:D} applies.
+\end{proof}
+
+For concrete examples, let $\chi_{\rm in},\chi_{\rm meas},\chi_{\rm sc}$ assert the existence of a strongly inaccessible, measurable, and supercompact cardinal, respectively, and put
+\[
+ T_{\rm in}=\ZFC+\chi_{\rm in},\qquad T_{\rm meas}=\ZFC+\chi_{\rm meas},\qquad T_{\rm sc}=\ZFC+\chi_{\rm sc}.
+\]
+Here a strongly inaccessible cardinal is an uncountable regular strong limit. An uncountable cardinal $\kappa$ is measurable if it carries a nonprincipal $\kappa$-complete ultrafilter. It is supercompact if, for every cardinal $\lambda\geqslant\kappa$, there is a $\kappa$-complete normal fine ultrafilter on
+\[
+ P_\kappa(\lambda)=\{x\subseteq\lambda:|x|<\kappa\}.
+\]
+Completeness means closure under intersections of fewer than $\kappa$ members. Fineness means that $\{x:\xi\in x\}$ belongs to the ultrafilter for every $\xi<\lambda$; normality means that any function satisfying $f(x)\in x$ on a member of the ultrafilter is constant on a member. This formulation quantifies only over sets; see \cite[\S22]{Kanamori}.
+
+\begin{corollary}\label{cor:lcchain}
+If $T_{\rm sc}$ is consistent, then
+\[
+ \mu(\ZFC)<\mu(T_{\rm in})<\mu(T_{\rm meas})<\mu(T_{\rm sc}),
+\]
+and consequently
+\[
+ 1>
+ \frac{\mu(\ZFC)}{\mu(T_{\rm in})}>
+ \frac{\mu(\ZFC)}{\mu(T_{\rm meas})}>
+ \frac{\mu(\ZFC)}{\mu(T_{\rm sc})}>
+ 0.76097779.
+\]
+Each individual comparison with ZFC needs only the consistency of the corresponding extension. The lower bound $0.76097779$ also holds for the ratios between any two theories in this chain.
+\end{corollary}
+\begin{proof}
+By \cite[\S\S1, 2, 5 and 22]{Kanamori}, an inaccessible $\kappa$ gives $V_\kappa\models\ZFC$. A measurable $\kappa$ is inaccessible and has smaller inaccessible cardinals, so $V_\kappa\models T_{\rm in}$. A supercompact $\kappa$ is inaccessible and has smaller measurable cardinals, whose measures belong to $V_\kappa$; hence $V_\kappa\models T_{\rm meas}$. Each such $V_\kappa$ is extensional, so it also satisfies the translated axioms, including substitution for $\operatorname{Eq}$. Formalised soundness for this set-sized structure rules out a proof of contradiction in the equality-free calculus. Thus
+\[
+ T_{\rm in}\vdash\operatorname{Con}(\ZFC),\qquad
+ T_{\rm meas}\vdash\operatorname{Con}(T_{\rm in}),\qquad
+ T_{\rm sc}\vdash\operatorname{Con}(T_{\rm meas}).
+\]
+The large cardinal implications give nested theorem sets. Under the stated consistency assumption, G\"odel's second incompleteness theorem makes each inclusion proper. Theorem~\ref{main:B} gives strict density inequalities, and Theorem~\ref{main:D} gives the uniform lower bounds.
+\end{proof}
+
+Thus, even after adding any one of these large cardinal axioms, more than $76.097779\%$ of the resulting theorems, in the limiting size distribution, are already ZFC theorems. The complementary proportion is positive and less than $23.902221\%$. This bound is uniform across the hierarchy: applying it directly to the endpoints does not multiply one-step bounds. Its source is the positive mass of elementary set-theoretic patterns in this syntax, so it does not measure the consistency strength of the added axiom.
+
+For axioms outside a nested chain, a comparison of consistency strength alone does not imply a density inequality. The argument requires deductive inclusion and a sentence witnessing that it is proper.
+
+
+\appendix
+\section{A finite-truncation proof of the counting input}\label{app:count}
+
+We give the details supporting Proposition~\ref{prop:count}. For power series with real coefficients, $H\pre G$ means coefficientwise inequality. All series introduced below, except explicitly written differences or local expansion coefficients, have nonnegative coefficients.
+
+Write $\Phi(z,w)=A(z)+2zw+zP(w)$. The scalar equation~\eqref{eq:all} has a nonlinear polynomial dependence on $F$, because functional completeness supplies a connective of arity $r\geqslant2$. The implicit-function theorem at $(0,0)$ gives a positive radius of convergence $\rho$, and $F\succeq A$ gives $\rho\leqslant1$. Moreover, $F\succeq zF^r$, so for $0<x<\rho$,
+\[
+ F(x)\geqslant xF(x)^r,\qquad
+ F(x)\leqslant x^{-1/(r-1)}.
+\]
+Thus $a:=F(\rho^-)$ is finite and positive. If $\rho\geqslant1/2$, monotone convergence in \eqref{eq:all} as $x\uparrow1/2$ would give a finite positive solution
+\[
+ F(1/2)=A(1/2)+F(1/2)+\tfrac12P(F(1/2)),
+\]
+which is impossible. Hence $\rho<1/2<1$ lies strictly inside the analyticity domain of $A$. For $0<x<\rho$, differentiating gives $(1-\Phi_w(x,F(x)))F'(x)=\Phi_z(x,F(x))>0$. Since $F'(x)>0$, the factor $1-\Phi_w$ stays positive and its endpoint value is nonnegative. If that value were positive, the implicit-function theorem would extend $F$ across $\rho$, contrary to Pringsheim's theorem. Thus $\Phi_w(\rho,a)=1$. We obtain
+\[
+ a=A(\rho)+2\rho a+\rho P(a),\qquad
+ 1=2\rho+\rho P'(a).
+\]
+The inequalities $\Phi_z(\rho,a)>0$ and $\Phi_{ww}(\rho,a)=\rho P''(a)>0$ make the singularity quadratic. The atomic series has positive coefficients in every degree at least three, which supplies aperiodicity. The smooth implicit-function schema and coefficient transfer~\cite[Chapter VI and Theorem VII.3]{FS2009} therefore give
+\begin{equation}\label{eq:scalarroot}
+ F(z)=a-b\sqrt{1-z/\rho}+O(1-z/\rho),\qquad b>0,
+\end{equation}
+in a dented neighbourhood of its unique dominant singularity $\rho$, with $c=b/(2\sqrt\pi)>0$.
+
+Define
+\begin{equation}\label{eq:LE}
+ L(z)=\frac{2z}{1-zP'(F(z))},\qquad
+ \mathcal V(z)=\frac{2A(z)}{1-zP'(F(z))-2z^2}.
+\end{equation}
+Their denominators are nonzero on $\size z\leqslant\rho$. Indeed,
+\[
+ \rho P'(a)=1-2\rho<1,\qquad
+ \rho P'(a)+2\rho^2=1-2\rho+2\rho^2<1.
+\]
+Consequently they inherit square-root expansions from $F$, and
+\begin{equation}\label{eq:LVrho}
+ L(\rho)=1,\qquad \mathcal V(\rho)<\infty.
+\end{equation}
+
+Let $\Delta_m=F-F_m\succeq0$. For a polynomial with nonnegative coefficients,
+\[
+ P(F)-P(F_m)\pre P'(F)(F-F_m).
+\]
+Subtracting \eqref{eq:open} from \eqref{eq:all}, using
+$A-A_m\pre2Az^m$, and dividing coefficientwise by $1-zP'(F)$ gives
+\[
+ \Delta_m\pre \frac{2Az^m}{1-zP'(F)}+L\Delta_{m+1}.
+\]
+Iterating this inequality yields
+\begin{equation}\label{eq:tailbound}
+ 0\pre F-F_m\pre z^m\mathcal V.
+\end{equation}
+The remainder disappears coefficientwise because $L$ has positive valuation, and the geometric sum has ratio $zL$. This also proves
+\begin{equation}\label{eq:abound}
+ 0\leqslant a-a_m\leqslant\rho^m\mathcal V(\rho).
+\end{equation}
+
+Fix $M>m$. Set $U_M^{(M)}=F$ and define successively, for $j=M-1,\ldots,m$,
+\begin{equation}\label{eq:truncate}
+ U_j^{(M)}=A_j+2zU_{j+1}^{(M)}+zP(U_j^{(M)}).
+\end{equation}
+Each equation has its unique nonnegative formal solution. Monotonicity and the same difference estimate imply
+\begin{equation}\label{eq:truncerror}
+ F_j\pre U_j^{(M)}\pre F,\qquad
+ 0\pre U_m^{(M)}-F_m\pre L^{M-m}z^M\mathcal V.
+\end{equation}
+For each fixed $M$, analytic continuation and square-root expansions for the functions $U_j^{(M)}$ follow by backward induction, starting with the continuation of $U_M^{(M)}=F$. At $\rho$, use the local parameter $t=\sqrt{1-z/\rho}$ in \eqref{eq:truncate}. The implicit-function theorem applies at each step because
+\[
+ \rho P'\bigl(U_j^{(M)}(\rho)\bigr)\leqslant\rho P'(a)=1-2\rho<1.
+\]
+On the rest of the circle $|z|=\rho$, the series converge absolutely by domination by $F$, and
+\[
+ \bigl|zP'(U_j^{(M)}(z))\bigr|
+ \leqslant\rho P'(U_j^{(M)}(\rho))
+ \leqslant1-2\rho<1.
+\]
+Starting from the continuation of $U_{j+1}^{(M)}$, the implicit-function theorem extends $U_j^{(M)}$ across each such point. The strict inequality persists by continuity on a smaller neighbourhood, dented at $\rho$. After finitely many steps the functions therefore share a $\Delta$-domain on which coefficient transfer applies. Write
+\[
+ U_j^{(M)}(z)=u_j^{(M)}-b_j^{(M)}\sqrt{1-z/\rho}
+ +O(1-z/\rho),
+\]
+so that
+\begin{equation}\label{eq:amplitudes}
+ b_j^{(M)}=b_{j+1}^{(M)}
+ \frac{2\rho}{1-\rho P'(u_j^{(M)})},\qquad b_M^{(M)}=b.
+\end{equation}
+
+Write $L=1-\ell\sqrt{1-z/\rho}+O(1-z/\rho)$ and
+$\mathcal V=v-d\sqrt{1-z/\rho}+O(1-z/\rho)$, where $v=\mathcal V(\rho)$. For fixed $M$, the square-root amplitude of the error envelope in \eqref{eq:truncerror} is
+\[
+ \rho^M\bigl(d+(M-m)\ell v\bigr).
+\]
+Its normalised coefficient limit is therefore $O((M-m+1)\rho^M)$. Comparing coefficients in \eqref{eq:truncerror} shows that
+\[
+ \limsup_{n\to\infty}\frac{f_m(n)}{\rho^{-n}n^{-3/2}}
+ -\liminf_{n\to\infty}\frac{f_m(n)}{\rho^{-n}n^{-3/2}}
+ =0.
+\]
+Both limits are finite. Denote their common value by $c_m$.
+
+To check positivity, use \eqref{eq:abound} and $U_j^{(M)}\succeq F_j$ to get
+\[
+ 0\leqslant a-u_j^{(M)}\leqslant\rho^jv.
+\]
+With $K=P''(a)v/2$, the factors in \eqref{eq:amplitudes} satisfy
+\[
+ \frac{2\rho}{1-\rho P'(u_j^{(M)})}
+ \geqslant(1+K\rho^j)^{-1}.
+\]
+It follows that
+\[
+ b_m^{(M)}\geqslant b\prod_{j=m}^{\infty}(1+K\rho^j)^{-1}>0,
+\]
+uniformly in $M$. The coefficient-error bound now gives $c_m>0$.
+
+For the balance identity, let $M$ tend to infinity in \eqref{eq:amplitudes}. Equation~\eqref{eq:truncerror} at $z=\rho$ gives
+\[
+ 0\leqslant u_j^{(M)}-a_j\leqslant\rho^M\mathcal V(\rho),
+\]
+while the coefficient estimate gives $b_j^{(M)}/(2\sqrt\pi)\to c_j$. Thus
+\[
+ c_j=c_{j+1}\frac{2\rho}{1-\rho P'(a_j)},
+\]
+which is \eqref{eq:balance}. This derivation uses expansions only for finite truncations, not for $F_j$.
+
+Finally, eliminating $\rho$ from the characteristic equations gives
+\[
+ aP'(a)-P(a)=\frac{1}{(1+P'(a))^2},\qquad
+ \rho=\frac{1}{2+P'(a)}.
+\]
+On $a>0$ the left side has derivative $aP''(a)>0$ and increases from $-P(0)$ to infinity. The right side is positive and decreasing. The unique positive root can therefore be bracketed and computed by rational bisection. This computes $a$, $\rho$ and $\mathcal V(\rho)$. For given $M$, compute the values $u_j^{(M)}$ backwards at $\rho$. With an input $y\in[0,a]$, the fixed-point map
+\[
+ x\longmapsto A_j(\rho)+2\rho y+\rho P(x)
+\]
+maps $[0,a]$ into itself and has Lipschitz constant at most $1-2\rho<1$. Let $H_j(y)$ be its fixed point. Implicit differentiation gives
+\[
+ H_j'(y)=\frac{2\rho}{1-\rho P'(H_j(y))}\leqslant1.
+\]
+Thus errors in the input from the next level are not amplified, but need not be strictly damped. They accumulate additively over the backward steps. To compute $a_j$ within $\varepsilon$, first choose $M>j$ so that $\rho^M\mathcal V(\rho)<\varepsilon/2$, then compute the terminal value and each backward step with local error at most $\varepsilon/(2(M-j+1))$. The total numerical error is at most $\varepsilon/2$, and \eqref{eq:truncerror} bounds the remaining truncation error. This computes $a_j$ uniformly. The formula
+\[
+ \frac{c_m}{c_0}=
+ \prod_{j=0}^{m-1}\frac{1-\rho P'(a_j)}{2\rho}
+\]
+then computes all required ratios. This finishes the proof of Proposition~\ref{prop:count}.
+
+\section{The numerical bound for relative densities}\label{app:numerical}
+
+Fix the basis $\{\neg,\wedge,\vee\}$. In the notation of Appendix~\ref{app:count}, put $d_m=c_m/c_0$. The characteristic equations and balance identity give
+\begin{equation}\label{eq:numdata}
+ \rho=\frac{1}{2+\sqrt{1+2\sqrt2}},\qquad
+ a=\frac{1-3\rho}{4\rho},\qquad
+ d_0=1,\qquad
+ d_{m+1}=d_m\frac{1-\rho-4\rho a_m}{2\rho}.
+\end{equation}
+
+For a formula $\varphi\in\F_m$ define the label
+$\lambda_N(\varphi,m,h)\in\{\mathrm{true},\mathrm{false},\mathrm{unknown}\}$ using the following rules in order. The sets $\mathcal A^+,\mathcal A^-$ consist of sentences labelled true and false, respectively, at $(m,h)=(0,H)$.
+
+\begin{enumerate}
+\item If $m\geqslant N$ or $h<0$, return unknown.
+\item At $Q\psi$, first test whether $\psi$ is $\neg^k(0\in j)$ or $\neg^k(j\in0)$ with $k\geqslant0$ and $1\leqslant j\leqslant m$. If it is, return the table entry for the orientation, the parity of $k$ and $Q$. This test is performed even at $m=N-1$; the internal negations do not use Boolean budget.
+\item Otherwise label $i\in i$ false and other atoms unknown. Evaluate a Boolean connective by the strong Kleene truth tables on its children's labels at $(m,h-1)$. A quantifier returns its child's label at $(m+1,h)$.
+\end{enumerate}
+In the table $x$ denotes index zero and $y$ denotes $j$ in the quantified body:
+\[
+\begin{array}{c|cc}
+ \text{body}&\forall x&\exists x\\ \hline
+ x\in y&\text{false}&\text{unknown}\\
+ y\in x&\text{false}&\text{true}\\
+ \neg(x\in y)&\text{unknown}&\text{true}\\
+ \neg(y\in x)&\text{false}&\text{true}
+\end{array}
+\]
+These labels are sound in every nonempty model of $\Gamma$. At $x=y$ both positive membership literals are false by irreflexivity, and both negated literals are true. For the orientation $y\in x$, the second axiom also supplies an $x$ for which the positive literal is true. These witnesses give all six known table entries. Induction now gives soundness for all formulae under arbitrary assignments. In the syntactic sense of Lemma~\ref{lem:ratio}, completeness of first-order logic turns soundness into provability or refutability in any $T$ proving $\Gamma$. Off-diagonal literal bodies are unknown under the generic rules, so the additional known entries do not duplicate a known-child contribution.
+
+In the information order, unknown is below each of true and false, which are incomparable. The Kleene connectives and generic quantifier rule preserve this order; the literal table is independent of budget once its node is reached. Induction therefore shows that increasing either resource preserves every known label. For a closed formula, its label at ambient depth $k<N$ is its depth-zero label with cutoff $N-k$ and the same Boolean budget: every index refers to one of its own binders, and the rules depend on the ambient depth only through the cutoff. If $\varphi$ is unknown with resources $N,H$, and $k<N$ and $H\geqslant1$, then in $Q_1\cdots Q_k\neg\varphi$ it is classified with resources $N-k,H-1$, so remains unknown by monotonicity. For $k\geqslant N$, or $H=0$, the cutoff already forces an unknown label. None of the added quantifiers can trigger a literal rule, since that would require the closed formula $\varphi$ to be an atom preceded only by negations, which cannot be closed. The unknown label therefore propagates through the added negation and quantifiers. This proves the additional hypothesis of Lemma~\ref{lem:ratio}.
+
+Let $S^{+}_{m,h}$ and $S^{-}_{m,h}$ be the generating functions of the sets of formulae labelled true and false at level $m$ and Boolean budget $h$, with quantifier cutoff $N$. Set $S^{+}_{N,h}=S^{-}_{N,h}=0$ and $S^{+}_{m,-1}=S^{-}_{m,-1}=0$. Define
+\[
+ \mathsf{Diag}_m=\frac{z^3(1-z^{2m})}{1-z^2},
+ \qquad
+ \mathsf{Lit}_m=\frac{z^5(1-z^m)}{(1-z)(1-z^2)}.
+\]
+Here $\mathsf{Diag}_m$ counts diagonal atoms. Before allowing the negation chain, the \emph{quantified} off-diagonal atom has size $j+4$ in either orientation (one quantifier, one membership symbol, and indices of sizes $1,j+1$), where $1\leqslant j\leqslant m$. The table therefore gives true and false seed series $(1+2z)\mathsf{Lit}_m$ and $(2+z)\mathsf{Lit}_m$, respectively.
+
+Unique parsing gives the finite recursions
+\begin{align}
+ S^{+}_{m,h}
+  &=(1+2z)\mathsf{Lit}_m+2zS^{+}_{m+1,h}
+    +zS^{-}_{m,h-1}+2zF_mS^{+}_{m,h-1},\label{eq:true}\\
+ S^{-}_{m,h}
+  &=\mathsf{Diag}_m+(2+z)\mathsf{Lit}_m+2zS^{-}_{m+1,h}
+    +zS^{+}_{m,h-1}+2zF_mS^{-}_{m,h-1}.\label{eq:false}
+\end{align}
+For example, the two Boolean constructors contribute
+$z(S^{+}_{m,h-1})^2+z(2F_mS^{+}_{m,h-1}-(S^{+}_{m,h-1})^2)
+=2zF_mS^{+}_{m,h-1}$ to the series for formulae labelled true. The children are classified with the same resources, so this cancellation is exact.
+
+For fixed $N,H$, these recursions give polynomials in $F_0,\ldots,F_{N-1}$ whose rational-function coefficients are analytic on $|z|<1$. The following coefficient rule suffices.
+
+\begin{lemma}\label{lem:convolution}
+Let $G_i(z)=\sum_{n\geqslant0}g_{i,n}z^n$ for $i=1,2$. Suppose $g_{i,n}=O(\rho^{-n}n^{-3/2})$, the values $G_i(\rho)$ are finite, and $g_{i,n}/f_0(n)\to g_i$. Then
+\[
+ \frac{[z^n](G_1G_2)}{f_0(n)}
+ \longrightarrow G_1(\rho)g_2+G_2(\rho)g_1.
+\]
+\end{lemma}
+\begin{proof}
+For fixed $j$, Proposition~\ref{prop:count} gives $f_0(n-j)/f_0(n)\to\rho^j$. Hence the terms at the two ends, $j<K$ and $n-j<K$, tend after normalisation to the corresponding partial sums on the right. For $K\leqslant j\leqslant n/2$ the absolute value of a normalised term is at most a constant times $j^{-3/2}$; the other half is symmetric. The middle therefore contributes $O(K^{-1/2})$ uniformly for large $n$. Let $K\to\infty$.
+\end{proof}
+
+The seed functions have no poles in $|z|<1$. Taking any $r$ with $\rho<r<1$, Cauchy's estimate bounds their coefficients by $O(r^{-n})$, so their normalised limits are zero. Repeated application of Lemma~\ref{lem:convolution} now gives all the limits in the finite recursions.
+
+Put $s^{+}_{m,h}=S^{+}_{m,h}(\rho)$, $s^{-}_{m,h}=S^{-}_{m,h}(\rho)$, and denote the corresponding normalised coefficient limits by $p_{m,h},q_{m,h}$. Besides evaluating \eqref{eq:true}--\eqref{eq:false} at $\rho$, use
+\begin{align*}
+ p_{m,h}
+ &=2\rho p_{m+1,h}+\rho q_{m,h-1}
+   +2\rho(a_mp_{m,h-1}+d_ms^{+}_{m,h-1}),\\
+ q_{m,h}
+ &=2\rho q_{m+1,h}+\rho p_{m,h-1}
+   +2\rho(a_mq_{m,h-1}+d_ms^{-}_{m,h-1}).
+\end{align*}
+The boundary values are zero. Then $\alpha=p_{0,H}$ and $\beta=q_{0,H}$.
+
+To bound the inputs $a_m$, use the finite truncation from Appendix~\ref{app:count} at $M$. Starting from $u_M=a$, compute backwards
+\[
+ u_m=
+ \frac{1-\rho-\sqrt{(1-\rho)^2
+   -8\rho(A_m(\rho)+2\rho u_{m+1})}}{4\rho}.
+\]
+The roots of the quadratic sum to $(1-\rho)/(2\rho)$. The larger is at least $(1-\rho)/(4\rho)>a$, whereas the required $u_m$ lies in $[0,a]$ by Appendix~\ref{app:count}. This selects the displayed smaller root. Its enclosure is
+\[
+ u_m-\rho^M \mathcal V(\rho)\leqslant a_m\leqslant u_m,
+ \qquad \mathcal V(\rho)=\frac{\rho^2}{(1-\rho)^3}.
+\]
+Replace the lower endpoint by its maximum with zero, and compute $d_m$ from \eqref{eq:numdata}.
+
+With $M=120$ and $N=H=100$, exact rational interval arithmetic gives
+\begin{align*}
+ 0.397325523843225432151683152074
+ &<\alpha<
+ 0.397325523843225432151683152075,\\
+ 0.414092351155151099136570740494
+ &<\beta<
+ 0.414092351155151099136570740495.
+\end{align*}
+The expression on the right of \eqref{eq:ratio} lies between
+\[
+ 0.760977783561885368489215663923
+ \quad\text{and}\quad
+ 0.760977783561885368489215663924.
+\]
+These are enclosures for the lower-bound expression; the value of $R$ itself is not known. Running \texttt{python3 theorem\_density\_ratio\_bounds.py} (Python 3.10 or later, no external packages) reproduces the enclosures and the smaller-budget comparison below. Every arithmetic operation is rounded outwards to a rational grid of mesh $10^{-55}$; square roots are enclosed using integer square roots. For example, replacing $\alpha,\beta,\theta$ by the lower bounds $0.3973255$, $0.4140923$, $0.5110810$ gives $1200782027731/1577946427731>0.7609$.
+
+At $N=H=6$ the right side of \eqref{eq:ratio} is only $0.193039$ to six decimal places. To see what increasing the budgets can achieve, denote this right side by $B_{N,H}$. The following values are rounded to the nearest displayed decimal; the accompanying script prints enclosures. It uses $M=N+20$ for the last three rows.
+\[
+\begin{array}{r|ccc}
+ N=H & \alpha & \beta & B_{N,H}\\ \hline
+ 6   & 0.118340354 & 0.134129628 & 0.193038814895\\
+ 100 & 0.397325524 & 0.414092351 & 0.760977783562\\
+ 150 & 0.397325528 & 0.414092356 & 0.760977794243\\
+ 200 & 0.397325528 & 0.414092356 & 0.760977794243\\
+ 300 & 0.397325528 & 0.414092356 & 0.760977794243
+\end{array}
+\]
+In particular, the outward-rounded lower endpoint at $N=H=150$ exceeds
+$0.76097779424304$. This proves the numerical inequality used in Theorem~\ref{main:D}.
+
+We can also bound the gain from \emph{any} further increase in the budgets. For fixed $N,H$ compute \eqref{eq:true}--\eqref{eq:false} twice. In the first computation use the original zero boundary values. In the second use $F_m$ for \emph{both} labelled series wherever $m=N$ or $h=-1$. In the second computation the boundary values at $\rho$ are therefore $a_m$ and the normalised coefficient limits are $d_m$. The latter boundary counts every formula for each sign. Although these two majorants need not be disjoint, the recurrences have nonnegative coefficients, so induction sandwiches each labelled series for all larger budgets between its two computations, coefficient by coefficient. The same sandwich holds for the unions of the increasing labelled sets over all budgets.
+
+Here is why those unions have densities. Write $q_*=3\rho+2\rho a=(1+3\rho)/2<1$, and put $D_*=c/c_0$, so that $d_m\leqslant D_*$ by $F_m\pre F$. At each state let $e$ be the largest difference between the two computed values at $\rho$, over the signs, and let $e'$ be the corresponding largest difference of normalised amplitudes. At an interior state the recurrences give
+\[
+ e\leqslant q_*\max_{\rm child} e,\qquad
+ e'\leqslant q_*\max_{\rm child} e'+2\rho D_*\max_{\rm child} e.
+\]
+At a boundary state these errors are at most $a$ and $D_*$. Induction thus bounds them everywhere by $a$ and $D'=D_*+2\rho D_*a/(1-q_*)$, respectively. No path in the recurrences reaches a boundary in fewer than $K=\min(N,H+1)$ steps. Iterating the two inequalities for these $K$ steps bounds the root amplitude error by
+\[
+ D'q_*^K+2\rho D_*aKq_*^{K-1}\longrightarrow0.
+\]
+The coefficientwise sandwich now squeezes the upper and lower densities of each union to a common limit. Denote the two limiting densities by $\alpha_\infty,\beta_\infty$.
+
+The two computations at $N=H=300$, $M=320$ enclose the unknown density and the best lower bound obtainable from \eqref{eq:ratio} with these rules:
+\begin{align*}
+ 0.18858211605121308852
+   &<1-\alpha_\infty-\beta_\infty<0.18858211605121308853,\\
+ 0.76097779424339739355
+   &<\sup_{N,H}B_{N,H}<0.76097779424339739356 .
+\end{align*}
+For the second enclosure we substitute the bounding endpoints for the two amplitudes: even their upper endpoints sum to less than one, and \eqref{eq:ratio} is increasing in both. The supremum is the expression at $(\alpha_\infty,\beta_\infty)$ by monotonicity and continuity. Since $R(T,U)\geqslant B_{N,H}$ for every $N,H$ under the hypotheses of the lower bound in Theorem~\ref{main:D}, the first twenty decimal places also give the sharper inequality $R(T,U)>0.76097779424339739355$. About $18.8582\%$ of sentences remain unclassified even with unlimited budgets. A better bound beyond this ceiling requires different rules or a different inequality. The ceiling applies to this method only; it is not an upper bound for a theorem-density ratio. The option \texttt{-{}-saturation} reproduces these calculations.
+
+\section*{Formalisation and reproducibility}
+The companion repository is
+\href{https://github.com/tomaszkania/first-order-theory-densities}{\texttt{tomaszkania/first-order-theory-densities}}.
+For $\{\neg,\wedge,\vee\}$, the Lean project derives total-variation convergence and the density assertions for semantic theories from the open-formula counting estimates. It checks the absorbing-context construction for arbitrary complete bases. For Theorem~\ref{main:C} it verifies both oracle procedures for closed sentences, given rational approximations to $\rho$ and $c_m/c_0$, and a proof enumeration in the direction that needs one. Lean also checks the classifier, the interpretation of the size-$95$ choice sentence, and the bound $0.76097779$ at $N=H=120$. Complex singularity transfer and the independence results remain external to Lean. The twenty-decimal enclosure above is obtained by the Python interval calculation.
+
+\smallskip
+\noindent\emph{Declaration on the use of AI.}
+We used Astra~6.2 to help finalise the proofs of Theorems~\ref{main:B} and~\ref{main:C}, to formalise parts of the paper in Lean, and to check the Python script for the numerical bounds in Appendix~\ref{app:numerical}.
+
+\begin{thebibliography}{99}
+\bibitem{Bendkowski2021}
+M.~Bendkowski, \emph{A note on the asymptotic expressiveness of ZF and ZFC},
+J. Logic Comput. \textbf{31} (2021), 1598--1607.
+\url{https://doi.org/10.1093/logcom/exab038}.
+The version cited for proposition numbering and the concluding discussion is
+\url{https://arxiv.org/abs/2010.10155v3}, Sections~2.4, 3 and~4.
+
+\bibitem{BBD2019}
+M.~Bendkowski, O.~Bodini and S.~Dovgal, \emph{Statistical properties of lambda terms},
+Electron. J. Combin. \textbf{26} (2019), Paper No.~4.1, 70 pp.
+\url{https://doi.org/10.37236/8491}.
+
+\bibitem{BroutinMailler2018}
+N.~Broutin and C.~Mailler, \emph{And/or trees: a local limit point of view},
+Random Structures Algorithms \textbf{53} (2018), 15--58.
+\url{https://doi.org/10.1002/rsa.20758}.
+
+\bibitem{CFGG2004}
+B.~Chauvin, P.~Flajolet, D.~Gardy and B.~Gittenberger,
+\emph{And/Or trees revisited}, Combin. Probab. Comput. \textbf{13} (2004), 475--497.
+\url{https://doi.org/10.1017/S0963548304006273}.
+
+\bibitem{Cohen1963}
+P.~J.~Cohen, \emph{The independence of the continuum hypothesis},
+Proc. Natl. Acad. Sci. USA \textbf{50} (1963), 1143--1148.
+\url{https://doi.org/10.1073/pnas.50.6.1143}.
+
+\bibitem{FS2009}
+P.~Flajolet and R.~Sedgewick, \emph{Analytic Combinatorics},
+Cambridge University Press, Cambridge, 2009.
+\url{https://doi.org/10.1017/CBO9780511801655}.
+
+\bibitem{FGGZ2007}
+H.~Fournier, D.~Gardy, A.~Genitrini and M.~Zaionc,
+\emph{Classical and intuitionistic logic are asymptotically identical},
+Computer Science Logic, Lecture Notes in Comput. Sci. \textbf{4646}, Springer, 2007, 177--193.
+\url{https://doi.org/10.1007/978-3-540-74915-8_16}.
+
+\bibitem{GK2012}
+A.~Genitrini and J.~Kozik, \emph{In the full propositional logic, $5/8$ of classical tautologies are intuitionistically valid},
+Ann. Pure Appl. Logic \textbf{163} (2012), 875--887.
+\url{https://doi.org/10.1016/j.apal.2011.09.011}.
+
+\bibitem{Kanamori}
+A.~Kanamori, \emph{The Higher Infinite: Large Cardinals in Set Theory from Their Beginnings}, 2nd ed., Springer, 2003.
+\url{https://doi.org/10.1007/978-3-540-88867-3}.
+
+\bibitem{KNR2019}
+F.~Koechlin, C.~Nicaud and P.~Rotondo,
+\emph{Uniform random expressions lack expressivity},
+44th International Symposium on Mathematical Foundations of Computer Science,
+LIPIcs \textbf{138} (2019), 51:1--51:14.
+\url{https://doi.org/10.4230/LIPIcs.MFCS.2019.51}.
+
+\bibitem{KNR2021}
+F.~Koechlin, C.~Nicaud and P.~Rotondo,
+\emph{Simplifications of uniform expressions specified by systems},
+Internat. J. Found. Comput. Sci. \textbf{32} (2021), 733--760.
+\url{https://doi.org/10.1142/S0129054121420065}.
+
+\bibitem{LS1997}
+H.~Lefmann and P.~Savick\'y, \emph{Some typical properties of large AND/OR Boolean formulas},
+Random Structures Algorithms \textbf{10} (1997), 337--351.
+\href{https://doi.org/10.1002/(SICI)1098-2418(199705)10:3\%3C337::AID-RSA4\%3E3.0.CO;2-X}{\nolinkurl{doi:10.1002/(SICI)1098-2418(199705)10:3<337::AID-RSA4>3.0.CO;2-X}}.
+
+\bibitem{Maes2007}
+K.~Maes, \emph{A 5-quantifier $(\in,=)$-expression ZF-equivalent to the axiom
+of choice}, 2007. \url{https://arxiv.org/abs/0705.3162}.
+\end{thebibliography}
+\end{document}

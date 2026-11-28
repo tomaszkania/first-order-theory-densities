@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the accompanying paper by Tomasz Kania and Marek Zaionc. This record identifies its companion repository."
+title: "Asymptotic densities of first-order theories: manuscript, Lean proofs and computations"
+type: software
+authors:
+  - family-names: Kania
+    given-names: Tomasz
+    affiliation: "Mathematical Institute, Czech Academy of Sciences; Institute of Mathematics and Computer Science, Jagiellonian University"
+  - family-names: Zaionc
+    given-names: Marek
+    affiliation: "Department of Theoretical Computer Science, Faculty of Mathematics and Computer Science, Jagiellonian University"
+repository-code: "https://github.com/tomaszkania/first-order-theory-densities"
+keywords:
+  - asymptotic density
+  - first-order logic
+  - theorem density
+  - computability
+  - Lean

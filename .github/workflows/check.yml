@@ -1,0 +1,66 @@
+name: Check proofs, computations and paper
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  lean:
+    name: Build Lean proofs and audit axioms
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check every proof module is in the main library
+        run: |
+          find Density -type f -name '*.lean' | sed 's|/|.|g; s|\.lean$||' | LC_ALL=C sort > "$RUNNER_TEMP/proof-files"
+          awk '$1 == "import" && $2 ~ /^Density\./ {print $2}' Density.lean | LC_ALL=C sort > "$RUNNER_TEMP/proof-imports"
+          diff -u "$RUNNER_TEMP/proof-files" "$RUNNER_TEMP/proof-imports"
+      - name: Build with the repository's Lean toolchain and mathlib manifest
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: 'false'
+          use-mathlib-cache: 'true'
+          build: 'true'
+      - name: Check the axioms used by the project
+        run: lake env lean Audit.lean
+
+  numbers:
+    name: Reproduce Appendix B
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare exact interval output with the published values
+        run: |
+          python3 scripts/theorem_density_ratio_bounds.py --saturation > "$RUNNER_TEMP/bounds.txt"
+          diff -u expected/numerical_bounds.txt "$RUNNER_TEMP/bounds.txt"
+      - name: Compare the classifier recurrences with direct enumeration
+        run: python3 scripts/check_classifier.py
+
+  paper:
+    name: Compile the manuscript
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-fonts-recommended lmodern
+      - name: Typeset the paper and resolve cross-references
+        working-directory: paper
+        run: |
+          for pass in 1 2 3; do
+            pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode -file-line-error First_order_theory_densities.tex
+          done
+          if grep -E 'undefined references|Citation .* undefined|Reference .* undefined' First_order_theory_densities.log; then
+            exit 1
+          fi
