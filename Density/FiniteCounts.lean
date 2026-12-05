@@ -102,6 +102,21 @@ theorem convolution (m n : ℕ) (w : Formula → Formula → ℕ) :
     · exact ⟨⟨h.1,j.1,by omega⟩,h.2⟩
   rw [split, Finset.sum_product]
 
+/-- The unlabelled size recursion: atoms, negation, the two quantifiers at the
+next depth, and the two binary connectives as a Cauchy product. -/
+theorem card_succ (m n : ℕ) :
+    ((fibre m (n+1)).card : ℝ) = (atoms m (n+1)).card + (fibre m n).card +
+      2*(fibre (m+1) n).card +
+      2*∑ k ∈ range (n+1), ((fibre m k).card : ℝ) * (fibre m (n-k)).card := by
+  have h := root_sum m n (fun _ => 1)
+  have c := convolution m n (fun _ _ => 1)
+  simp only [Finset.sum_const, smul_eq_mul, mul_one] at h c
+  have e : (fibre m (n+1)).card = (atoms m (n+1)).card + (fibre m n).card +
+      2*(fibre (m+1) n).card +
+      2*∑ k ∈ range (n+1), (fibre m k).card * (fibre m (n-k)).card := by
+    rw [h, ← c]; ring
+  rw [e]; push_cast; ring
+
 /-- Numerical size coefficients of the labelled sets, equivalently their
 cardinalities (via card_filter below). The logical relation is not used. -/
 noncomputable def count (m n q b : ℕ) (tag : Label) : ℕ :=

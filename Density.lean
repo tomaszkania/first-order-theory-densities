@@ -25,6 +25,7 @@ import Density.InputSound
 import Density.Limits
 import Density.LiteralFibre
 import Density.LocalBalance
+import Density.MainTheorems
 import Density.Normalisation
 import Density.Packing
 import Density.Prefix
@@ -37,7 +38,9 @@ import Density.Rules
 import Density.Saturation
 import Density.SeedSums
 import Density.Semicomputation
+import Density.SentenceAsymptotics
 import Density.Sentences
+import Density.SeriesModel
 import Density.Syntax
 import Density.Tails
 import Density.TheoremB
